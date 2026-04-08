@@ -39,7 +39,7 @@ public class AuthController {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role("ROLE_USER")
                 .build();
-        userRepository.save(user);
+        userRepository.save(java.util.Objects.requireNonNull(user));
 
         return ResponseEntity.ok(AuthResponse.builder()
                 .message("User registered successfully")

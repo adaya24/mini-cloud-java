@@ -3,7 +3,6 @@ package com.minicloud.service;
 import com.minicloud.dto.DeployStackRequest;
 import com.minicloud.dto.DeployStackResponse;
 import com.minicloud.model.ComputeInstance;
-import com.minicloud.model.DatabaseInstance;
 import com.minicloud.model.LoadBalancer;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -32,7 +31,7 @@ public class OrchestrationService {
         List<Long> instanceIds = new ArrayList<>();
 
         // 1. Provision Database
-        DatabaseInstance db = databaseService.provisionDatabase(owner, 
+        databaseService.provisionDatabase(owner, 
             request.getStackName() + "-db", 
             request.getDbName(), 
             request.getDbPassword());

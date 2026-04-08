@@ -45,7 +45,7 @@ public class DatabaseService {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-            return databaseInstanceRepository.save(instance);
+            return databaseInstanceRepository.save(java.util.Objects.requireNonNull(instance));
         }
     }
 

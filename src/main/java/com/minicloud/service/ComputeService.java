@@ -33,7 +33,7 @@ public class ComputeService {
                 .createdAt(LocalDateTime.now())
                 .build();
         
-        return computeInstanceRepository.save(instance);
+        return computeInstanceRepository.save(java.util.Objects.requireNonNull(instance));
     }
 
     public List<ComputeInstance> getAllInstances() {

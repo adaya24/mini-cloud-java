@@ -22,7 +22,7 @@ public class LoadBalancerService {
      * Week 3 Core: Create a Load Balancer and link it to instances.
      */
     public LoadBalancer createLoadBalancer(String owner, String name, int publicPort, List<Long> instanceIds) {
-        List<ComputeInstance> targets = computeInstanceRepository.findAllById(instanceIds);
+        List<ComputeInstance> targets = computeInstanceRepository.findAllById(java.util.Objects.requireNonNull(instanceIds));
         
         LoadBalancer lb = LoadBalancer.builder()
                 .name(name)
@@ -33,7 +33,7 @@ public class LoadBalancerService {
                 .targetInstances(targets)
                 .build();
 
-        return loadBalancerRepository.save(lb);
+        return loadBalancerRepository.save(java.util.Objects.requireNonNull(lb));
     }
 
     public List<LoadBalancer> getAllLoadBalancers() {
@@ -42,7 +42,7 @@ public class LoadBalancerService {
 
     public void addInstanceToLoadBalancer(String lbName, Long instanceId) {
         loadBalancerRepository.findByName(lbName).ifPresent(lb -> {
-            computeInstanceRepository.findById(instanceId).ifPresent(instance -> {
+            computeInstanceRepository.findById(java.util.Objects.requireNonNull(instanceId)).ifPresent(instance -> {
                 lb.getTargetInstances().add(instance);
                 loadBalancerRepository.save(lb);
             });

@@ -22,7 +22,12 @@ public class DockerService {
 
     public DockerService() {
         try {
-            DockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder().build();
+            String os = System.getProperty("os.name").toLowerCase();
+            String dockerHost = os.contains("win") ? "tcp://localhost:2375" : "unix:///var/run/docker.sock";
+
+            DockerClientConfig config = DefaultDockerClientConfig.createDefaultConfigBuilder()
+                    .withDockerHost(dockerHost)
+                    .build();
 
             DockerHttpClient httpClient = new ApacheDockerHttpClient.Builder()
                     .dockerHost(config.getDockerHost())
@@ -52,7 +57,12 @@ public class DockerService {
     }
 
     public String launchTomcatContainer(String instanceName) {
-        dockerClient.pullImageCmd("tomcat:latest").start().awaitCompletion();
+        try {
+            dockerClient.pullImageCmd("tomcat:latest").start().awaitCompletion();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted while pulling Tomcat image", e);
+        }
 
         CreateContainerResponse container = dockerClient.createContainerCmd("tomcat:latest")
                 .withName(instanceName)
@@ -68,7 +78,12 @@ public class DockerService {
      * Maps host port dynamically starting from 33061.
      */
     public String launchMysqlInstance(String instanceName, String dbName, String rootPassword, int hostPort) {
-        dockerClient.pullImageCmd("mysql:8.0").start().awaitCompletion();
+        try {
+            dockerClient.pullImageCmd("mysql:8.0").start().awaitCompletion();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Interrupted while pulling MySQL image", e);
+        }
 
         CreateContainerResponse container = dockerClient.createContainerCmd("mysql:8.0")
                 .withName(instanceName)

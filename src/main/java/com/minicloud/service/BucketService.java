@@ -38,7 +38,7 @@ public class BucketService {
                 .owner(owner)
                 .createdAt(LocalDateTime.now())
                 .build();
-        return bucketRepository.save(bucket);
+        return bucketRepository.save(java.util.Objects.requireNonNull(bucket));
     }
 
     /**
@@ -71,7 +71,7 @@ public class BucketService {
                 .bucket(bucket)
                 .uploadedAt(LocalDateTime.now())
                 .build();
-        return storageFileRepository.save(storageFile);
+        return storageFileRepository.save(java.util.Objects.requireNonNull(storageFile));
     }
 
     public List<Bucket> getAllBuckets() {
