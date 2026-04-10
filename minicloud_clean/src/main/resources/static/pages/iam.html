@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>IAM — MiniCloud</title>
+<link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo"><svg class="logo-icon" viewBox="0 0 40 28" fill="none"><ellipse cx="10" cy="18" rx="8" ry="8" fill="#FF9900"/><ellipse cx="20" cy="12" rx="11" ry="11" fill="#FF9900"/><ellipse cx="30" cy="18" rx="8" ry="8" fill="#FF9900"/><rect x="2" y="18" width="36" height="8" rx="2" fill="#FF9900"/></svg><span class="logo-text">MiniCloud</span></div>
+  <div class="sidebar-region"><span class="region-dot"></span><span>us-east-1</span></div>
+  <ul class="nav-links">
+    <li><a href="/index.html" class="nav-item" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="/pages/ec2.html" class="nav-item" data-page="ec2"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6V4M16 6V4M8 18v2M16 18v2"/></svg>EC2</a></li>
+    <li><a href="/pages/s3.html" class="nav-item" data-page="s3"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 3v18M3 8l9 5 9-5"/></svg>S3</a></li>
+    <li><a href="/pages/rds.html" class="nav-item" data-page="rds"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v5c0 2.21 4.03 4 9 4s9-1.79 9-4V7"/><path d="M3 12v5c0 2.21 4.03 4 9 4s9-1.79 9-4v-5"/></svg>RDS</a></li>
+    <li><a href="/pages/networking.html" class="nav-item" data-page="networking"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10A15.3 15.3 0 0 1 8 12a15.3 15.3 0 0 1 4-10z"/></svg>Networking</a></li>
+    <li><a href="/pages/iam.html" class="nav-item active" data-page="iam"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>IAM</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="user-info"><div class="user-avatar" id="userAvatar">A</div><div><div class="user-name" id="userName">admin</div><div class="user-role" id="userRole">ADMIN</div></div></div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left"><h1 class="page-title">Identity &amp; Access Management</h1><span class="breadcrumb">MiniCloud &rsaquo; Security &rsaquo; IAM</span></div>
+    <div class="topbar-right">
+      <div class="account-badge" id="accountBadge">Account: —</div>
+      <div class="time-badge" id="timeBadge"></div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div style="margin:24px 28px 0;display:flex;gap:4px;border-bottom:1px solid var(--border)">
+    <button class="tab-btn active" id="tab-users" onclick="switchTab('users')">Users</button>
+    <button class="tab-btn" id="tab-policies" onclick="switchTab('policies')">Policies</button>
+  </div>
+
+  <!-- Users Pane -->
+  <div id="pane-users" class="tab-pane">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 28px 0">
+      <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Total Users</div><div style="font-size:28px;font-weight:700;margin:4px 0" id="sumTotal">—</div></div>
+      <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.5px">Active</div><div style="font-size:28px;font-weight:700;color:var(--green);margin:4px 0" id="sumActive">—</div></div>
+      <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--orange);text-transform:uppercase;letter-spacing:.5px">Admins</div><div style="font-size:28px;font-weight:700;color:var(--orange);margin:4px 0" id="sumAdmin">—</div></div>
+      <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.5px">Developers</div><div style="font-size:28px;font-weight:700;color:var(--blue);margin:4px 0" id="sumDev">—</div></div>
+    </div>
+    <section class="section-card" style="margin:16px 28px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2 class="section-title" style="margin:0">Users</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="loadAll()">↻ Refresh</button>
+          <button class="btn btn-primary btn-sm" onclick="showCreateUser()">+ Add User</button>
+        </div>
+      </div>
+      <table class="mc-table">
+        <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Account ID</th><th>Last Login</th><th>Actions</th></tr></thead>
+        <tbody id="userTable"><tr><td colspan="7" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Policies Pane -->
+  <div id="pane-policies" class="tab-pane" style="display:none">
+    <section class="section-card" style="margin:16px 28px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2 class="section-title" style="margin:0">Policies</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="loadAll()">↻ Refresh</button>
+          <button class="btn btn-primary btn-sm" onclick="showCreatePolicy()">+ Create Policy</button>
+        </div>
+      </div>
+      <table class="mc-table">
+        <thead><tr><th>Policy Name</th><th>Type</th><th>Service</th><th>Effect</th><th>Actions</th><th>Description</th><th>Controls</th></tr></thead>
+        <tbody id="policyTable"><tr><td colspan="7" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<style>
+.tab-btn{background:none;border:none;padding:10px 18px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;font-family:inherit}
+.tab-btn:hover{color:var(--text-primary)}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange)}
+</style>
+
+<script src="/js/auth.js"></script>
+<script src="/js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', loadAll);
+
+function switchTab(name) {
+  ['users','policies'].forEach(t => {
+    document.getElementById('pane-'+t).style.display = t===name?'block':'none';
+    document.getElementById('tab-'+t).classList.toggle('active', t===name);
+  });
+}
+
+async function loadAll() {
+  try {
+    const [users, stats, policies] = await Promise.all([
+      API.get('/iam/users'), API.get('/iam/users/stats'), API.get('/iam/policies')
+    ]);
+    document.getElementById('sumTotal').textContent = stats.totalUsers ?? 0;
+    document.getElementById('sumActive').textContent = stats.activeUsers ?? 0;
+    document.getElementById('sumAdmin').textContent = stats.adminUsers ?? 0;
+    document.getElementById('sumDev').textContent = stats.developerUsers ?? 0;
+    renderUsers(users);
+    renderPolicies(policies);
+  } catch(e) { Toast.error('Failed to load IAM data'); }
+}
+
+function renderUsers(users) {
+  const tb = document.getElementById('userTable');
+  if (!users.length) { tb.innerHTML = `<tr><td colspan="7" class="loading-row">No users found</td></tr>`; return; }
+  tb.innerHTML = users.map(u => `<tr>
+    <td><div style="display:flex;align-items:center;gap:8px">
+      <div style="width:28px;height:28px;border-radius:50%;background:var(--orange);color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0">${u.username[0].toUpperCase()}</div>
+      <strong>${u.username}</strong>
+    </div></td>
+    <td>${u.email||'—'}</td>
+    <td><span class="status-badge ${u.role==='ADMIN'?'badge-running':'badge-pending'}">${u.role}</span></td>
+    <td>${Utils.statusBadge(u.status?.toLowerCase()||'active')}</td>
+    <td><code style="font-size:11px">${u.accountId||'—'}</code></td>
+    <td style="font-size:12px;color:var(--muted)">${Utils.timeAgo(u.lastLogin)||'Never'}</td>
+    <td><div class="row-actions">
+      <button class="btn btn-secondary btn-sm" onclick="showEditUser(${u.id},'${u.username}','${u.email||''}','${u.role}','${u.status}')">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id},'${u.username}')">Delete</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function renderPolicies(policies) {
+  const tb = document.getElementById('policyTable');
+  if (!policies.length) { tb.innerHTML = `<tr><td colspan="7" class="loading-row">No policies found</td></tr>`; return; }
+  tb.innerHTML = policies.map(p => `<tr>
+    <td><strong>${p.policyName}</strong></td>
+    <td><span class="status-badge ${p.policyType==='AWS_MANAGED'?'badge-running':'badge-pending'}">${p.policyType}</span></td>
+    <td><code>${p.service||'*'}</code></td>
+    <td><span style="color:${p.effect==='Allow'?'var(--green)':'var(--red)'};font-weight:600">${p.effect||'Allow'}</span></td>
+    <td style="font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><code title="${p.actions}">${p.actions||'*'}</code></td>
+    <td style="color:var(--muted);font-size:12px">${p.description||'—'}</td>
+    <td>${p.policyType==='AWS_MANAGED'?'—':`<button class="btn btn-danger btn-sm" onclick="deletePolicy(${p.id})">Delete</button>`}</td>
+  </tr>`).join('');
+}
+
+function showCreateUser() {
+  Modal.open('Add IAM User',
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Username</label><input class="form-control" id="uName" placeholder="johndoe"/></div>
+       <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="uEmail" type="email" placeholder="john@example.com"/></div>
+     </div>
+     <div class="form-group"><label class="form-label">Password</label><input class="form-control" id="uPass" type="password" placeholder="Min 8 characters"/></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Role</label>
+         <select class="form-control" id="uRole"><option value="DEVELOPER">Developer</option><option value="ADMIN">Admin</option><option value="READONLY">Read Only</option></select>
+       </div>
+       <div class="form-group"><label class="form-label">Status</label>
+         <select class="form-control" id="uStatus"><option value="ACTIVE">Active</option><option value="INACTIVE">Inactive</option></select>
+       </div>
+     </div>`,
+    `<button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+     <button class="btn btn-primary" onclick="createUser()">Create User</button>`
+  );
+}
+
+async function createUser() {
+  const body = { username: document.getElementById('uName').value, email: document.getElementById('uEmail').value, password: document.getElementById('uPass').value, role: document.getElementById('uRole').value, status: document.getElementById('uStatus').value };
+  if (!body.username || !body.password) { Toast.error('Username and password required'); return; }
+  try { await API.post('/iam/users', body); Modal.close(); Toast.success('User created: ' + body.username); loadAll(); }
+  catch(e) { Toast.error(e.message); }
+}
+
+function showEditUser(id, username, email, role, status) {
+  Modal.open(`Edit User: ${username}`,
+    `<div class="form-group"><label class="form-label">Email</label><input class="form-control" id="eEmail" value="${email}"/></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Role</label>
+         <select class="form-control" id="eRole">
+           <option value="DEVELOPER" ${role==='DEVELOPER'?'selected':''}>Developer</option>
+           <option value="ADMIN" ${role==='ADMIN'?'selected':''}>Admin</option>
+           <option value="READONLY" ${role==='READONLY'?'selected':''}>Read Only</option>
+         </select>
+       </div>
+       <div class="form-group"><label class="form-label">Status</label>
+         <select class="form-control" id="eStatus">
+           <option value="ACTIVE" ${status==='ACTIVE'?'selected':''}>Active</option>
+           <option value="INACTIVE" ${status==='INACTIVE'?'selected':''}>Inactive</option>
+         </select>
+       </div>
+     </div>
+     <div class="form-group"><label class="form-label">New Password <span style="color:var(--muted);font-weight:400">(leave blank to keep current)</span></label><input class="form-control" id="ePass" type="password" placeholder="New password…"/></div>`,
+    `<button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+     <button class="btn btn-primary" onclick="updateUser(${id})">Save Changes</button>`
+  );
+}
+
+async function updateUser(id) {
+  const body = { email: document.getElementById('eEmail').value, role: document.getElementById('eRole').value, status: document.getElementById('eStatus').value };
+  const pass = document.getElementById('ePass').value;
+  if (pass) body.password = pass;
+  try { await API.put('/iam/users/'+id, body); Modal.close(); Toast.success('User updated'); loadAll(); }
+  catch(e) { Toast.error(e.message); }
+}
+
+async function deleteUser(id, username) {
+  if (!Utils.confirm(`Delete user "${username}"?`)) return;
+  try { await API.del('/iam/users/'+id); Toast.success('User deleted'); loadAll(); }
+  catch(e) { Toast.error(e.message); }
+}
+
+function showCreatePolicy() {
+  Modal.open('Create IAM Policy',
+    `<div class="form-group"><label class="form-label">Policy Name</label><input class="form-control" id="pName" placeholder="MyCustomPolicy"/></div>
+     <div class="form-group"><label class="form-label">Description</label><input class="form-control" id="pDesc" placeholder="Describe what this policy allows"/></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Service</label>
+         <select class="form-control" id="pService"><option>EC2</option><option>S3</option><option>RDS</option><option>IAM</option><option>VPC</option><option>*</option></select>
+       </div>
+       <div class="form-group"><label class="form-label">Effect</label>
+         <select class="form-control" id="pEffect"><option value="Allow">Allow</option><option value="Deny">Deny</option></select>
+       </div>
+     </div>
+     <div class="form-group"><label class="form-label">Actions <span style="color:var(--muted);font-weight:400">(comma-separated, e.g. ec2:StartInstances,ec2:StopInstances)</span></label><input class="form-control" id="pActions" placeholder="*"/></div>
+     <div class="form-group"><label class="form-label">Resources</label><input class="form-control" id="pRes" value="*"/></div>`,
+    `<button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+     <button class="btn btn-primary" onclick="createPolicy()">Create Policy</button>`
+  );
+}
+
+async function createPolicy() {
+  const body = { policyName: document.getElementById('pName').value, description: document.getElementById('pDesc').value, service: document.getElementById('pService').value, effect: document.getElementById('pEffect').value, actions: document.getElementById('pActions').value||'*', resources: document.getElementById('pRes').value||'*' };
+  if (!body.policyName) { Toast.error('Policy name is required'); return; }
+  try { await API.post('/iam/policies', body); Modal.close(); Toast.success('Policy created'); loadAll(); }
+  catch(e) { Toast.error(e.message); }
+}
+
+async function deletePolicy(id) {
+  if (!Utils.confirm('Delete this policy?')) return;
+  try { await API.del('/iam/policies/'+id); Toast.success('Policy deleted'); loadAll(); }
+  catch(e) { Toast.error(e.message); }
+}
+</script>
+</body>
+</html>

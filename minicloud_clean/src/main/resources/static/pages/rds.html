@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RDS — MiniCloud</title>
+<link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo"><svg class="logo-icon" viewBox="0 0 40 28" fill="none"><ellipse cx="10" cy="18" rx="8" ry="8" fill="#FF9900"/><ellipse cx="20" cy="12" rx="11" ry="11" fill="#FF9900"/><ellipse cx="30" cy="18" rx="8" ry="8" fill="#FF9900"/><rect x="2" y="18" width="36" height="8" rx="2" fill="#FF9900"/></svg><span class="logo-text">MiniCloud</span></div>
+  <div class="sidebar-region"><span class="region-dot"></span><span>us-east-1</span></div>
+  <ul class="nav-links">
+    <li><a href="/index.html" class="nav-item" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="/pages/ec2.html" class="nav-item" data-page="ec2"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6V4M16 6V4M8 18v2M16 18v2"/></svg>EC2</a></li>
+    <li><a href="/pages/s3.html" class="nav-item" data-page="s3"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 3v18M3 8l9 5 9-5"/></svg>S3</a></li>
+    <li><a href="/pages/rds.html" class="nav-item active" data-page="rds"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v5c0 2.21 4.03 4 9 4s9-1.79 9-4V7"/><path d="M3 12v5c0 2.21 4.03 4 9 4s9-1.79 9-4v-5"/></svg>RDS</a></li>
+    <li><a href="/pages/networking.html" class="nav-item" data-page="networking"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10A15.3 15.3 0 0 1 8 12a15.3 15.3 0 0 1 4-10z"/></svg>Networking</a></li>
+    <li><a href="/pages/iam.html" class="nav-item" data-page="iam"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>IAM</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="user-info"><div class="user-avatar" id="userAvatar">A</div><div><div class="user-name" id="userName">admin</div><div class="user-role" id="userRole">ADMIN</div></div></div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left"><h1 class="page-title">RDS Databases</h1><span class="breadcrumb">MiniCloud &rsaquo; Database &rsaquo; RDS</span></div>
+    <div class="topbar-right">
+      <div class="account-badge" id="accountBadge">Account: —</div>
+      <div class="time-badge" id="timeBadge"></div>
+      <button class="btn btn-primary" onclick="showCreateModal()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Database
+      </button>
+    </div>
+  </header>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 28px 0">
+    <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Total</div><div style="font-size:28px;font-weight:700;margin:4px 0" id="sumTotal">—</div></div>
+    <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.5px">Available</div><div style="font-size:28px;font-weight:700;color:var(--green);margin:4px 0" id="sumAvail">—</div></div>
+    <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.5px">Stopped</div><div style="font-size:28px;font-weight:700;color:var(--red);margin:4px 0" id="sumStopped">—</div></div>
+    <div class="section-card" style="margin:0;text-align:center;padding:16px"><div style="font-size:11px;color:var(--yellow);text-transform:uppercase;letter-spacing:.5px">Creating</div><div style="font-size:28px;font-weight:700;color:var(--yellow);margin:4px 0" id="sumCreating">—</div></div>
+  </div>
+
+  <section class="section-card" style="margin:16px 28px 0">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 class="section-title" style="margin:0">DB Instances</h2>
+      <button class="btn btn-secondary btn-sm" onclick="loadInstances()">↻ Refresh</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="mc-table">
+        <thead><tr><th>DB Instance ID</th><th>Engine</th><th>Class</th><th>Status</th><th>Endpoint</th><th>Port</th><th>Multi-AZ</th><th>Storage</th><th>Actions</th></tr></thead>
+        <tbody id="rdsTable"><tr><td colspan="9" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="/js/auth.js"></script>
+<script src="/js/api.js"></script>
+<script>
+let dbClasses = [], engineVersions = {};
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadInstances();
+  [dbClasses, engineVersions] = await Promise.all([API.get('/rds/db-classes'), API.get('/rds/engine-versions')]);
+  setInterval(loadInstances, 15000);
+});
+
+async function loadInstances() {
+  try {
+    const [data, sum] = await Promise.all([API.get('/rds/instances'), API.get('/rds/summary')]);
+    document.getElementById('sumTotal').textContent = sum.total ?? 0;
+    document.getElementById('sumAvail').textContent = sum.available ?? 0;
+    document.getElementById('sumStopped').textContent = sum.stopped ?? 0;
+    document.getElementById('sumCreating').textContent = sum.creating ?? 0;
+
+    const tb = document.getElementById('rdsTable');
+    if (!data.length) { tb.innerHTML = `<tr><td colspan="9"><div class="empty-state"><h3>No databases</h3><p>Create your first RDS instance</p><button class="btn btn-primary" onclick="showCreateModal()">Create Database</button></div></td></tr>`; return; }
+    tb.innerHTML = data.map(d => `<tr>
+      <td><strong>${d.dbInstanceId}</strong></td>
+      <td><code>${d.engine} ${d.engineVersion}</code></td>
+      <td><code>${d.dbInstanceClass}</code></td>
+      <td>${Utils.statusBadge(d.status)}</td>
+      <td style="font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis"><code title="${d.endpoint}">${d.endpoint || '—'}</code></td>
+      <td><code>${d.port}</code></td>
+      <td>${d.multiAz ? '<span style="color:var(--green)">✓</span>' : '<span style="color:var(--muted)">—</span>'}</td>
+      <td>${d.allocatedStorage} GB</td>
+      <td><div class="row-actions">
+        ${d.status==='stopped'?`<button class="btn btn-secondary btn-sm" onclick="action('${d.dbInstanceId}','start')">▶ Start</button>`:''}
+        ${d.status==='available'?`<button class="btn btn-secondary btn-sm" onclick="action('${d.dbInstanceId}','stop')">⏸ Stop</button>`:''}
+        <button class="btn btn-danger btn-sm" onclick="deleteDb('${d.dbInstanceId}')">Delete</button>
+      </div></td>
+    </tr>`).join('');
+  } catch(e) { Toast.error('Failed to load RDS instances'); }
+}
+
+async function action(id, act) {
+  try { await API.post(`/rds/instances/${id}/${act}`, {}); Toast.success(`DB ${act} initiated`); setTimeout(loadInstances, 2000); }
+  catch(e) { Toast.error(e.message); }
+}
+
+async function deleteDb(id) {
+  if (!Utils.confirm(`Delete database instance "${id}"?`)) return;
+  try { await API.del(`/rds/instances/${id}`); Toast.success('DB instance deleting…'); setTimeout(loadInstances, 1500); }
+  catch(e) { Toast.error(e.message); }
+}
+
+function showCreateModal() {
+  const classOpts = (dbClasses||[]).map(c => `<option>${c}</option>`).join('');
+  const engOpts = Object.keys(engineVersions||{}).map(e => `<option value="${e}">${e}</option>`).join('');
+  Modal.open('Create RDS Instance',
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">DB Instance Identifier</label><input class="form-control" id="rId" placeholder="my-database"/></div>
+       <div class="form-group"><label class="form-label">DB Name</label><input class="form-control" id="rDb" placeholder="mydb"/></div>
+     </div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Engine</label><select class="form-control" id="rEngine" onchange="updateVersions()">${engOpts}</select></div>
+       <div class="form-group"><label class="form-label">Engine Version</label><select class="form-control" id="rVersion"></select></div>
+     </div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Instance Class</label><select class="form-control" id="rClass">${classOpts}</select></div>
+       <div class="form-group"><label class="form-label">Allocated Storage (GB)</label><input class="form-control" id="rStorage" type="number" value="20" min="20" max="1000"/></div>
+     </div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Master Username</label><input class="form-control" id="rUser" value="admin"/></div>
+       <div class="form-group"><label class="form-label">Master Password</label><input class="form-control" id="rPass" type="password" placeholder="Min 8 chars"/></div>
+     </div>
+     <label class="checkbox-label"><input type="checkbox" id="rMultiAz"/> Enable Multi-AZ Deployment</label>`,
+    `<button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+     <button class="btn btn-primary" onclick="createDb()">Create Database</button>`
+  );
+  updateVersions();
+}
+
+function updateVersions() {
+  const engine = document.getElementById('rEngine')?.value;
+  const versions = (engineVersions||{})[engine] || [];
+  const sel = document.getElementById('rVersion');
+  if (sel) sel.innerHTML = versions.map(v => `<option>${v}</option>`).join('');
+}
+
+async function createDb() {
+  const body = {
+    dbInstanceId: document.getElementById('rId').value || undefined,
+    dbName: document.getElementById('rDb').value || 'mydb',
+    engine: document.getElementById('rEngine').value,
+    engineVersion: document.getElementById('rVersion').value,
+    dbInstanceClass: document.getElementById('rClass').value,
+    allocatedStorage: parseInt(document.getElementById('rStorage').value) || 20,
+    masterUsername: document.getElementById('rUser').value,
+    multiAz: document.getElementById('rMultiAz').checked
+  };
+  try {
+    await API.post('/rds/instances', body);
+    Modal.close(); Toast.success('DB instance creating…'); setTimeout(loadInstances, 2000);
+  } catch(e) { Toast.error(e.message); }
+}
+</script>
+</body>
+</html>

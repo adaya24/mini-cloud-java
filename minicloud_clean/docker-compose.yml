@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  minicloud:
+    build: .
+    container_name: minicloud-console
+    ports:
+      - "8080:8080"
+    volumes:
+      - minicloud-storage:/app/minicloud-storage
+    environment:
+      - SPRING_PROFILES_ACTIVE=default
+      - MINICLOUD_JWT_SECRET=minicloud-super-secret-jwt-key-2024-aws-clone-project
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/dashboard/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  minicloud-storage:

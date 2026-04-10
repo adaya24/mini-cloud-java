@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MiniCloud Console</title>
+<link rel="stylesheet" href="/css/main.css"/>
+<link rel="stylesheet" href="/css/dashboard.css"/>
+</head>
+<body>
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <svg class="logo-icon" viewBox="0 0 40 28" fill="none">
+      <ellipse cx="10" cy="18" rx="8" ry="8" fill="#FF9900"/>
+      <ellipse cx="20" cy="12" rx="11" ry="11" fill="#FF9900"/>
+      <ellipse cx="30" cy="18" rx="8" ry="8" fill="#FF9900"/>
+      <rect x="2" y="18" width="36" height="8" rx="2" fill="#FF9900"/>
+    </svg>
+    <span class="logo-text">MiniCloud</span>
+  </div>
+  <div class="sidebar-region">
+    <span class="region-dot"></span>
+    <span id="regionLabel">us-east-1</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/index.html"       class="nav-item active"  data-page="dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard</a></li>
+    <li><a href="/pages/ec2.html"   class="nav-item" data-page="ec2">
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6V4M16 6V4M8 18v2M16 18v2"/></svg>
+      EC2</a></li>
+    <li><a href="/pages/s3.html"    class="nav-item" data-page="s3">
+      <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 3v18M3 8l9 5 9-5"/></svg>
+      S3</a></li>
+    <li><a href="/pages/rds.html"   class="nav-item" data-page="rds">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v5c0 2.21 4.03 4 9 4s9-1.79 9-4V7"/><path d="M3 12v5c0 2.21 4.03 4 9 4s9-1.79 9-4v-5"/></svg>
+      RDS</a></li>
+    <li><a href="/pages/networking.html" class="nav-item" data-page="networking">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10A15.3 15.3 0 0 1 8 12a15.3 15.3 0 0 1 4-10z"/></svg>
+      Networking</a></li>
+    <li><a href="/pages/iam.html"   class="nav-item" data-page="iam">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      IAM</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div>
+        <div class="user-name" id="userName">admin</div>
+        <div class="user-role" id="userRole">ADMIN</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title">Dashboard</h1>
+      <span class="breadcrumb">MiniCloud &rsaquo; Overview</span>
+    </div>
+    <div class="topbar-right">
+      <div class="account-badge" id="accountBadge">Account: —</div>
+      <div class="time-badge" id="timeBadge"></div>
+    </div>
+  </header>
+
+  <!-- Stat Cards -->
+  <section class="stat-grid" id="statGrid">
+    <div class="stat-card" onclick="navigate('/pages/ec2.html')">
+      <div class="stat-icon ec2-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6V4M16 6V4M8 18v2M16 18v2"/></svg>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">EC2 Instances</div>
+        <div class="stat-value" id="ec2Total">—</div>
+        <div class="stat-sub"><span class="badge-green" id="ec2Running">0 running</span></div>
+      </div>
+    </div>
+    <div class="stat-card" onclick="navigate('/pages/s3.html')">
+      <div class="stat-icon s3-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 3v18M3 8l9 5 9-5"/></svg>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">S3 Buckets</div>
+        <div class="stat-value" id="s3Buckets">—</div>
+        <div class="stat-sub" id="s3Objects">0 objects</div>
+      </div>
+    </div>
+    <div class="stat-card" onclick="navigate('/pages/rds.html')">
+      <div class="stat-icon rds-icon">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v5c0 2.21 4.03 4 9 4s9-1.79 9-4V7"/><path d="M3 12v5c0 2.21 4.03 4 9 4s9-1.79 9-4v-5"/></svg>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">RDS Instances</div>
+        <div class="stat-value" id="rdsTotal">—</div>
+        <div class="stat-sub"><span class="badge-green" id="rdsAvail">0 available</span></div>
+      </div>
+    </div>
+    <div class="stat-card" onclick="navigate('/pages/networking.html')">
+      <div class="stat-icon vpc-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10A15.3 15.3 0 0 1 8 12a15.3 15.3 0 0 1 4-10z"/></svg>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">VPCs</div>
+        <div class="stat-value" id="vpcTotal">—</div>
+        <div class="stat-sub" id="subnetTotal">0 subnets</div>
+      </div>
+    </div>
+    <div class="stat-card" onclick="navigate('/pages/iam.html')">
+      <div class="stat-icon iam-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">IAM Users</div>
+        <div class="stat-value" id="iamUsers">—</div>
+        <div class="stat-sub" id="iamActive">0 active</div>
+      </div>
+    </div>
+    <div class="stat-card health-card">
+      <div class="stat-icon health-icon">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="stat-body">
+        <div class="stat-label">System Health</div>
+        <div class="stat-value" style="color:var(--green)">Healthy</div>
+        <div class="stat-sub">All services operational</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Launch -->
+  <section class="section-card">
+    <h2 class="section-title">Quick Launch</h2>
+    <div class="quick-launch-grid">
+      <button class="ql-btn" onclick="navigate('/pages/ec2.html')">
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>
+        Launch EC2 Instance
+      </button>
+      <button class="ql-btn" onclick="navigate('/pages/s3.html')">
+        <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/></svg>
+        Create S3 Bucket
+      </button>
+      <button class="ql-btn" onclick="navigate('/pages/rds.html')">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/></svg>
+        Create RDS Database
+      </button>
+      <button class="ql-btn" onclick="navigate('/pages/iam.html')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Add IAM User
+      </button>
+    </div>
+  </section>
+
+  <!-- Recent Activity -->
+  <section class="section-card">
+    <h2 class="section-title">Service Status</h2>
+    <table class="mc-table">
+      <thead><tr><th>Service</th><th>Status</th><th>Region</th><th>Resources</th></tr></thead>
+      <tbody id="serviceTable">
+        <tr><td colspan="4" class="loading-row">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script src="/js/auth.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

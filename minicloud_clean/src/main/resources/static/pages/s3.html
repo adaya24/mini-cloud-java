@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>S3 — MiniCloud</title>
+<link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo"><svg class="logo-icon" viewBox="0 0 40 28" fill="none"><ellipse cx="10" cy="18" rx="8" ry="8" fill="#FF9900"/><ellipse cx="20" cy="12" rx="11" ry="11" fill="#FF9900"/><ellipse cx="30" cy="18" rx="8" ry="8" fill="#FF9900"/><rect x="2" y="18" width="36" height="8" rx="2" fill="#FF9900"/></svg><span class="logo-text">MiniCloud</span></div>
+  <div class="sidebar-region"><span class="region-dot"></span><span>us-east-1</span></div>
+  <ul class="nav-links">
+    <li><a href="/index.html" class="nav-item" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="/pages/ec2.html" class="nav-item" data-page="ec2"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6V4M16 6V4M8 18v2M16 18v2"/></svg>EC2</a></li>
+    <li><a href="/pages/s3.html" class="nav-item active" data-page="s3"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 3v18M3 8l9 5 9-5"/></svg>S3</a></li>
+    <li><a href="/pages/rds.html" class="nav-item" data-page="rds"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v5c0 2.21 4.03 4 9 4s9-1.79 9-4V7"/><path d="M3 12v5c0 2.21 4.03 4 9 4s9-1.79 9-4v-5"/></svg>RDS</a></li>
+    <li><a href="/pages/networking.html" class="nav-item" data-page="networking"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10A15.3 15.3 0 0 1 8 12a15.3 15.3 0 0 1 4-10z"/></svg>Networking</a></li>
+    <li><a href="/pages/iam.html" class="nav-item" data-page="iam"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>IAM</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="user-info"><div class="user-avatar" id="userAvatar">A</div><div><div class="user-name" id="userName">admin</div><div class="user-role" id="userRole">ADMIN</div></div></div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left"><h1 class="page-title">S3 Buckets</h1><span class="breadcrumb">MiniCloud &rsaquo; Storage &rsaquo; S3</span></div>
+    <div class="topbar-right">
+      <div class="account-badge" id="accountBadge">Account: —</div>
+      <div class="time-badge" id="timeBadge"></div>
+      <button class="btn btn-primary" onclick="showCreateBucket()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create Bucket
+      </button>
+    </div>
+  </header>
+
+  <!-- View: Bucket List -->
+  <div id="bucketView">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 28px 0">
+      <div class="section-card" style="margin:0;text-align:center;padding:16px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Buckets</div>
+        <div style="font-size:28px;font-weight:700;margin:4px 0" id="sumBuckets">—</div>
+      </div>
+      <div class="section-card" style="margin:0;text-align:center;padding:16px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Objects</div>
+        <div style="font-size:28px;font-weight:700;margin:4px 0" id="sumObjects">—</div>
+      </div>
+      <div class="section-card" style="margin:0;text-align:center;padding:16px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Total Size</div>
+        <div style="font-size:28px;font-weight:700;margin:4px 0" id="sumSize">—</div>
+      </div>
+    </div>
+
+    <section class="section-card" style="margin:16px 28px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2 class="section-title" style="margin:0">Buckets</h2>
+        <button class="btn btn-secondary btn-sm" onclick="loadBuckets()">↻ Refresh</button>
+      </div>
+      <table class="mc-table">
+        <thead><tr><th>Bucket Name</th><th>Region</th><th>Access</th><th>Objects</th><th>Size</th><th>Versioning</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody id="bucketTable"><tr><td colspan="8" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- View: Objects inside a bucket -->
+  <div id="objectView" style="display:none">
+    <div style="margin:24px 28px 0;display:flex;align-items:center;gap:12px">
+      <button class="btn btn-secondary" onclick="backToBuckets()">← Back to Buckets</button>
+      <h2 style="font-size:18px;font-weight:700">📦 <span id="bucketTitle"></span></h2>
+    </div>
+    <section class="section-card" style="margin:16px 28px 0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <h2 class="section-title" style="margin:0">Objects</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="loadObjects(currentBucket)">↻ Refresh</button>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer">
+            ⬆ Upload File
+            <input type="file" id="fileInput" style="display:none" onchange="uploadFile(event)"/>
+          </label>
+        </div>
+      </div>
+      <table class="mc-table">
+        <thead><tr><th>Key</th><th>Content Type</th><th>Size</th><th>Last Modified</th><th>Actions</th></tr></thead>
+        <tbody id="objectTable"><tr><td colspan="5" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </section>
+  </div>
+</main>
+
+<script src="/js/auth.js"></script>
+<script src="/js/api.js"></script>
+<script>
+let currentBucket = null;
+
+document.addEventListener('DOMContentLoaded', loadBuckets);
+
+async function loadBuckets() {
+  try {
+    const [buckets, sum] = await Promise.all([API.get('/s3/buckets'), API.get('/s3/summary')]);
+    document.getElementById('sumBuckets').textContent = sum.bucketCount ?? 0;
+    document.getElementById('sumObjects').textContent = sum.totalObjects ?? 0;
+    document.getElementById('sumSize').textContent = Utils.formatBytes(sum.totalSizeBytes ?? 0);
+
+    const tb = document.getElementById('bucketTable');
+    if (!buckets.length) { tb.innerHTML = `<tr><td colspan="8"><div class="empty-state"><h3>No buckets</h3><p>Create your first S3 bucket</p><button class="btn btn-primary" onclick="showCreateBucket()">Create Bucket</button></div></td></tr>`; return; }
+    tb.innerHTML = buckets.map(b => `<tr>
+      <td><strong style="cursor:pointer;color:var(--orange)" onclick="openBucket('${b.bucketName}')">${b.bucketName}</strong></td>
+      <td><code>${b.region}</code></td>
+      <td><span class="status-badge ${b.accessControl==='PRIVATE'?'badge-stopped':'badge-running'}">${b.accessControl}</span></td>
+      <td>${b.objectCount ?? 0}</td>
+      <td>${Utils.formatBytes(b.sizeBytes ?? 0)}</td>
+      <td><span class="status-badge ${b.versioningEnabled?'badge-running':'badge-stopped'}">${b.versioningEnabled?'Enabled':'Disabled'}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${Utils.timeAgo(b.createdAt)}</td>
+      <td><div class="row-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openBucket('${b.bucketName}')">Browse</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBucket('${b.bucketName}')">Delete</button>
+      </div></td>
+    </tr>`).join('');
+  } catch(e) { Toast.error('Failed to load buckets'); }
+}
+
+async function openBucket(name) {
+  currentBucket = name;
+  document.getElementById('bucketView').style.display = 'none';
+  document.getElementById('objectView').style.display = 'block';
+  document.getElementById('bucketTitle').textContent = name;
+  await loadObjects(name);
+}
+
+function backToBuckets() {
+  currentBucket = null;
+  document.getElementById('bucketView').style.display = 'block';
+  document.getElementById('objectView').style.display = 'none';
+  loadBuckets();
+}
+
+async function loadObjects(name) {
+  try {
+    const objs = await API.get(`/s3/buckets/${name}/objects`);
+    const tb = document.getElementById('objectTable');
+    if (!objs.length) { tb.innerHTML = `<tr><td colspan="5"><div class="empty-state"><h3>Bucket is empty</h3><p>Upload your first file</p></div></td></tr>`; return; }
+    tb.innerHTML = objs.map(o => `<tr>
+      <td><code>${o.objectKey}</code></td>
+      <td>${o.contentType || '—'}</td>
+      <td>${Utils.formatBytes(o.sizeBytes)}</td>
+      <td style="font-size:12px;color:var(--muted)">${Utils.timeAgo(o.lastModified)}</td>
+      <td><div class="row-actions">
+        <a class="btn btn-secondary btn-sm" href="/api/s3/buckets/${name}/objects/${encodeURIComponent(o.objectKey)}" target="_blank" download>⬇ Download</a>
+        <button class="btn btn-danger btn-sm" onclick="deleteObject('${name}','${o.objectKey}')">Delete</button>
+      </div></td>
+    </tr>`).join('');
+  } catch(e) { Toast.error('Failed to load objects'); }
+}
+
+async function uploadFile(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const fd = new FormData(); fd.append('file', file); fd.append('key', file.name);
+  try {
+    await API.upload(`/s3/buckets/${currentBucket}/objects`, fd);
+    Toast.success('File uploaded: ' + file.name);
+    loadObjects(currentBucket);
+  } catch(err) { Toast.error(err.message); }
+  e.target.value = '';
+}
+
+async function deleteObject(bucket, key) {
+  if (!Utils.confirm(`Delete object "${key}"?`)) return;
+  try { await API.del(`/s3/buckets/${bucket}/objects/${encodeURIComponent(key)}`); Toast.success('Object deleted'); loadObjects(bucket); }
+  catch(e) { Toast.error(e.message); }
+}
+
+async function deleteBucket(name) {
+  if (!Utils.confirm(`Delete bucket "${name}"? This cannot be undone.`)) return;
+  try { await API.del(`/s3/buckets/${name}`); Toast.success('Bucket deleted'); loadBuckets(); }
+  catch(e) { Toast.error(e.message); }
+}
+
+function showCreateBucket() {
+  Modal.open('Create S3 Bucket',
+    `<div class="form-group"><label class="form-label">Bucket Name <span style="color:var(--muted);font-weight:400">(lowercase, 3–63 chars)</span></label><input class="form-control" id="bName" placeholder="my-unique-bucket-name"/></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Region</label>
+         <select class="form-control" id="bRegion">
+           <option value="us-east-1">US East (N. Virginia)</option>
+           <option value="us-west-2">US West (Oregon)</option>
+           <option value="eu-west-1">Europe (Ireland)</option>
+           <option value="ap-south-1">Asia Pacific (Mumbai)</option>
+         </select>
+       </div>
+       <div class="form-group"><label class="form-label">Access Control</label>
+         <select class="form-control" id="bAcl">
+           <option value="PRIVATE">Private</option>
+           <option value="PUBLIC_READ">Public Read</option>
+           <option value="PUBLIC_READ_WRITE">Public Read/Write</option>
+         </select>
+       </div>
+     </div>
+     <label class="checkbox-label"><input type="checkbox" id="bVersioning"/> Enable Versioning</label>
+     <div style="margin-top:8px"></div>
+     <label class="checkbox-label"><input type="checkbox" id="bEncryption"/> Enable Server-Side Encryption</label>`,
+    `<button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+     <button class="btn btn-primary" onclick="createBucket()">Create Bucket</button>`
+  );
+}
+
+async function createBucket() {
+  const body = {
+    bucketName: document.getElementById('bName').value.trim(),
+    region: document.getElementById('bRegion').value,
+    accessControl: document.getElementById('bAcl').value,
+    versioningEnabled: document.getElementById('bVersioning').checked,
+    encryptionEnabled: document.getElementById('bEncryption').checked
+  };
+  if (!body.bucketName) { Toast.error('Bucket name is required'); return; }
+  try {
+    await API.post('/s3/buckets', body);
+    Modal.close(); Toast.success('Bucket created: ' + body.bucketName); loadBuckets();
+  } catch(e) { Toast.error(e.message); }
+}
+</script>
+</body>
+</html>

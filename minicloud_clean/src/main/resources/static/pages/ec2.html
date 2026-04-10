@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EC2 — MiniCloud</title>
+<link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <svg class="logo-icon" viewBox="0 0 40 28" fill="none"><ellipse cx="10" cy="18" rx="8" ry="8" fill="#FF9900"/><ellipse cx="20" cy="12" rx="11" ry="11" fill="#FF9900"/><ellipse cx="30" cy="18" rx="8" ry="8" fill="#FF9900"/><rect x="2" y="18" width="36" height="8" rx="2" fill="#FF9900"/></svg>
+    <span class="logo-text">MiniCloud</span>
+  </div>
+  <div class="sidebar-region"><span class="region-dot"></span><span>us-east-1</span></div>
+  <ul class="nav-links">
+    <li><a href="/index.html" class="nav-item" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a></li>
+    <li><a href="/pages/ec2.html" class="nav-item active" data-page="ec2"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 6V4M16 6V4M8 18v2M16 18v2"/></svg>EC2</a></li>
+    <li><a href="/pages/s3.html" class="nav-item" data-page="s3"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M12 3v18M3 8l9 5 9-5"/></svg>S3</a></li>
+    <li><a href="/pages/rds.html" class="nav-item" data-page="rds"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="9" ry="4"/><path d="M3 7v5c0 2.21 4.03 4 9 4s9-1.79 9-4V7"/><path d="M3 12v5c0 2.21 4.03 4 9 4s9-1.79 9-4v-5"/></svg>RDS</a></li>
+    <li><a href="/pages/networking.html" class="nav-item" data-page="networking"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10A15.3 15.3 0 0 1 8 12a15.3 15.3 0 0 1 4-10z"/></svg>Networking</a></li>
+    <li><a href="/pages/iam.html" class="nav-item" data-page="iam"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>IAM</a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="user-info"><div class="user-avatar" id="userAvatar">A</div><div><div class="user-name" id="userName">admin</div><div class="user-role" id="userRole">ADMIN</div></div></div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left"><h1 class="page-title">EC2 Instances</h1><span class="breadcrumb">MiniCloud &rsaquo; Compute &rsaquo; EC2</span></div>
+    <div class="topbar-right">
+      <div class="account-badge" id="accountBadge">Account: —</div>
+      <div class="time-badge" id="timeBadge"></div>
+      <button class="btn btn-primary" onclick="showLaunchModal()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Launch Instance
+      </button>
+    </div>
+  </header>
+
+  <!-- Summary Cards -->
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:24px 28px 0;">
+    <div class="section-card" style="text-align:center;padding:16px;margin:0">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Total</div>
+      <div style="font-size:28px;font-weight:700;margin:4px 0" id="sumTotal">—</div>
+    </div>
+    <div class="section-card" style="text-align:center;padding:16px;margin:0">
+      <div style="font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.5px">Running</div>
+      <div style="font-size:28px;font-weight:700;color:var(--green);margin:4px 0" id="sumRunning">—</div>
+    </div>
+    <div class="section-card" style="text-align:center;padding:16px;margin:0">
+      <div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.5px">Stopped</div>
+      <div style="font-size:28px;font-weight:700;color:var(--red);margin:4px 0" id="sumStopped">—</div>
+    </div>
+    <div class="section-card" style="text-align:center;padding:16px;margin:0">
+      <div style="font-size:11px;color:var(--yellow);text-transform:uppercase;letter-spacing:.5px">Pending</div>
+      <div style="font-size:28px;font-weight:700;color:var(--yellow);margin:4px 0" id="sumPending">—</div>
+    </div>
+    <div class="section-card" style="text-align:center;padding:16px;margin:0">
+      <div style="font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px">Terminated</div>
+      <div style="font-size:28px;font-weight:700;color:var(--text-muted);margin:4px 0" id="sumTerminated">—</div>
+    </div>
+  </div>
+
+  <section class="section-card" style="margin:16px 28px 0">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <h2 class="section-title" style="margin:0">Instances</h2>
+      <button class="btn btn-secondary btn-sm" onclick="loadInstances()">↻ Refresh</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="mc-table">
+        <thead><tr>
+          <th>Instance ID</th><th>Name</th><th>Type</th><th>State</th>
+          <th>Public IP</th><th>Private IP</th><th>AZ</th><th>Launch Time</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="instanceTable"><tr><td colspan="9" class="loading-row">Loading instances…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="/js/auth.js"></script>
+<script src="/js/api.js"></script>
+<script>
+let instances = [], amiList = [], azList = [], typeList = [];
+
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadInstances();
+  [amiList, azList, typeList] = await Promise.all([
+    API.get('/ec2/amis'), API.get('/ec2/availability-zones'), API.get('/ec2/instance-types')
+  ]);
+  setInterval(loadInstances, 15000);
+});
+
+async function loadInstances() {
+  try {
+    const [data, sum] = await Promise.all([API.get('/ec2/instances'), API.get('/ec2/summary')]);
+    instances = data;
+    document.getElementById('sumTotal').textContent = sum.total ?? 0;
+    document.getElementById('sumRunning').textContent = sum.running ?? 0;
+    document.getElementById('sumStopped').textContent = sum.stopped ?? 0;
+    document.getElementById('sumPending').textContent = sum.pending ?? 0;
+    document.getElementById('sumTerminated').textContent = sum.terminated ?? 0;
+    renderTable(instances);
+  } catch(e) { Toast.error('Failed to load instances'); }
+}
+
+function renderTable(list) {
+  const tb = document.getElementById('instanceTable');
+  if (!list.length) { tb.innerHTML = `<tr><td colspan="9"><div class="empty-state"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/></svg><h3>No instances</h3><p>Launch your first EC2 instance</p><button class="btn btn-primary" onclick="showLaunchModal()">Launch Instance</button></div></td></tr>`; return; }
+  tb.innerHTML = list.map(i => `
+    <tr>
+      <td><code style="cursor:pointer" onclick="Utils.copyToClipboard('${i.instanceId}')" title="Click to copy">${i.instanceId}</code></td>
+      <td><strong>${i.instanceName || '—'}</strong></td>
+      <td><code>${i.instanceType}</code></td>
+      <td>${Utils.statusBadge(i.state)}</td>
+      <td><code>${i.publicIp || '—'}</code></td>
+      <td><code>${i.privateIp || '—'}</code></td>
+      <td>${i.availabilityZone || '—'}</td>
+      <td style="font-size:12px;color:var(--muted)">${Utils.timeAgo(i.launchTime)}</td>
+      <td><div class="row-actions">${actionBtns(i)}</div></td>
+    </tr>`).join('');
+}
+
+function actionBtns(i) {
+  const btns = [];
+  if (i.state === 'stopped')  btns.push(`<button class="btn btn-secondary btn-sm" onclick="action('${i.instanceId}','start')">▶ Start</button>`);
+  if (i.state === 'running')  btns.push(`<button class="btn btn-secondary btn-sm" onclick="action('${i.instanceId}','stop')">⏸ Stop</button>`);
+  if (i.state === 'running')  btns.push(`<button class="btn btn-secondary btn-sm" onclick="action('${i.instanceId}','reboot')">↺</button>`);
+  if (i.state !== 'terminated') btns.push(`<button class="btn btn-danger btn-sm" onclick="terminate('${i.instanceId}')">✕</button>`);
+  return btns.join('');
+}
+
+async function action(id, act) {
+  try {
+    await API.post(`/ec2/instances/${id}/${act}`, {});
+    Toast.success(`Instance ${act} initiated`);
+    setTimeout(loadInstances, 1500);
+  } catch(e) { Toast.error(e.message); }
+}
+
+async function terminate(id) {
+  if (!Utils.confirm(`Terminate instance ${id}? This cannot be undone.`)) return;
+  try { await API.del(`/ec2/instances/${id}`); Toast.success('Instance terminated'); setTimeout(loadInstances, 1000); }
+  catch(e) { Toast.error(e.message); }
+}
+
+function showLaunchModal() {
+  const amiOpts = (amiList||[]).map(a => `<option value="${a.id}">${a.name} (${a.platform})</option>`).join('');
+  const azOpts  = (azList||[]).map(z => `<option>${z}</option>`).join('');
+  const typeOpts = (typeList||[]).map(t => `<option>${t}</option>`).join('');
+  Modal.open('Launch EC2 Instance',
+    `<div class="form-group"><label class="form-label">Instance Name</label><input class="form-control" id="iName" placeholder="my-instance"/></div>
+     <div class="form-group"><label class="form-label">AMI</label><select class="form-control" id="iAmi">${amiOpts}</select></div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+       <div class="form-group"><label class="form-label">Instance Type</label><select class="form-control" id="iType">${typeOpts}</select></div>
+       <div class="form-group"><label class="form-label">Availability Zone</label><select class="form-control" id="iAz">${azOpts}</select></div>
+     </div>
+     <div class="form-group"><label class="form-label">Key Pair Name</label><input class="form-control" id="iKey" placeholder="my-key-pair"/></div>`,
+    `<button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+     <button class="btn btn-primary" onclick="launchInstance()">Launch Instance</button>`
+  );
+}
+
+async function launchInstance() {
+  const body = {
+    instanceName: document.getElementById('iName').value || 'my-instance',
+    ami: document.getElementById('iAmi').value,
+    instanceType: document.getElementById('iType').value,
+    availabilityZone: document.getElementById('iAz').value,
+    keyPairName: document.getElementById('iKey').value
+  };
+  try {
+    await API.post('/ec2/instances', body);
+    Modal.close(); Toast.success('Instance launching…');
+    setTimeout(loadInstances, 2000);
+  } catch(e) { Toast.error(e.message); }
+}
+</script>
+</body>
+</html>
